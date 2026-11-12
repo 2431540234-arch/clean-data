@@ -1,0 +1,27 @@
+ma_kh,ho_ten,email,so_dien_thoai,ngay_sinh,tuoi,luong,phi_a,phi_b,diem,tinh_thanh,ghi_chu,so_lan
+KH001,Nguyen Van An,an.nguyen@gmail.com,0901234567,01/01/1985,25,11000000,1.5,1500,5,Ha Noi,khach vip,5
+KH002,Tran Thi Binh,binh.tran@gmail.com,0912345678,1986-02-02,26,11250000,"2,5",1510,6,TPHCM,N/A,5
+KH003,Le Van Cuong,cuong.le@gmail.com,0933445566,03/03/1987,27,11500000,3.0,1520,7,Da Nang,-,5
+KH004,  Pham Thi Dung,dung.pham@gmail.com,0944556677,1988-04-04,28,11750000,1.2,1530,8,Ha Noi,null,500
+KH005,Hoang Van Em,em.hoang@gmail.com,0905551234,05/05/1989,29,12000000,"1,000",1540,9,HCM,không có,5
+KH006,Vu Thi Phuong,phuong.vu@gmail.com,0977888999,1990-06-06,30,12250000,1.000,1550,10,Da Nang,moi,5
+KH007,Dang Van Giang,,0988111222,07/07/1991,31,12500000,3.0,"1,234.5",5,Ha Noi,,5
+KH008,BUI THI HOA,hoa.bui@gmail.com,0966333444,1992-08-08,32,12750000,1.2,"2.345,6",6,TP. Hồ Chí Minh,,5
+KH009,Do Van Hung,hung.do@gmail.com,0911222333,09/09/1993,33,12abc,1.5,1580,7,Da Nang,,5
+KH010,Ngo Thi Lan,lan.ngo@gmail.com,0922333444,2099-01-01,34,$100,"2,5",1590,8,Ha Noi,,5
+KH011,Ly Van Minh,minh.ly@gmail.com,0933444555,1800-01-01,35,1 234,3.0,1600,9,TP.HCM,,5
+KH012,Trinh Thi Nga,nga.trinh@gmail.com,0944555666,1996-12-12,150,13750000,1.2,1610,10,Da Nang,,5
+KH013,Dao Van Phuc,phuc.dao@gmail.com,0955666777,13/01/1997,-5,14000000,1.5,1620,5,Ha Noi,,5
+KH014,Vu Van Dat,a..b@x.com,0966777888,31/02/2020,38,14250000,"2,5",1630,6,TP.HCM,,5
+KH015,Cao Thi Yen,.a@x.com,0977888000,13/13/2000,39,14500000,3.0,1640,gioi,Da Nang,,5
+KH016,Phan Van Khoa,a.@x.com,0988999111,12/25/2020,40,14750000,1.2,1650,yeu,Ha Noi,,5
+KH017,Duong Thi Mai,mai.duong@gmail.com,12345,17/05/1986,25,15000000,1.5,1660,tot,TP.HCM,,5
+KH018,Ha Van Nam,nam.ha@gmail.com,0123456789,1987-06-18,26,15250000,"2,5",1670,kha,Da Nang,,5
+KH019,Mai Thi Oanh,oanh.mai@gmail.com,0912 345 678,19/07/1988,27,15500000,3.0,1680,gioi,Ha Noi,,5
+KH020,Ton Van Quang,quang.ton@gmail.com,+84 933 445 566,1989-08-20,28,15750000,1.2,1690,yeu,TP.HCM,,5
+KH021,Lam Thi Rang,rang.lam@gmail.com,090-555-1234,21/09/1990,29,16000000,1.5,1700,tot,Da Nang,,5
+KH022,Kieu Van Son,abc@,0967555666,1991-10-22,30,16250000,"2,5",1710,kha,Ha Noi,,5
+KH023,Huynh Thi Tam,a@b,0978666777,23/11/1992,31,16500000,3.0,1720,gioi,TP.HCM,,5
+KH024,Chu Van Ut, Tran@GMAIL.com ,0989777888,1993-12-24,32,16750000,1.2,1730,yeu,Da Nang,,5
+KH002,Tran Thi Binh,binh.tran@gmail.com,0912345678,1986-02-02,26,11250000,"2,5",1510,6,TPHCM,N/A,5
+KH003,LE VAN CUONG,CUONG.LE@GMAIL.COM,0933 445 566,03/03/1987,27,11500000,3.0,1520,7,Đà Nẵng,-,5

@@ -10,6 +10,7 @@ from app.services.detectors.duplicates import DuplicatesDetector
 from app.services.detectors.emails import EmailsDetector
 from app.services.detectors.inconsistency import InconsistencyDetector
 from app.services.detectors.missing import MissingDetector
+from app.services.detectors.numbers import NumbersDetector
 from app.services.detectors.outliers import OutliersDetector
 from app.services.detectors.phones import PhonesDetector
 from app.services.detectors.whitespace_case import WhitespaceCaseDetector
@@ -20,6 +21,7 @@ ALL_DETECTORS: list[type[BaseDetector]] = [
     MissingDetector,
     DuplicatesDetector,
     OutliersDetector,
+    NumbersDetector,
     DatesDetector,
     PhonesDetector,
     EmailsDetector,

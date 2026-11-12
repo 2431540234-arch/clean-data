@@ -8,6 +8,7 @@ from app.services.detectors.base import (
     first_examples,
     severity_by_ratio,
 )
+from app.services.detectors.numbers import is_valid_grouped_number
 from app.services.profiling.values import format_number, null_mask, percent, to_number
 
 MIN_VALUES = 8  # ít hơn thì thống kê tứ phân vị không đáng tin
@@ -32,7 +33,8 @@ class OutliersDetector(BaseDetector):
             series = df[column]
             present = series[~null_mask(series)].astype(str).str.strip()
             numbers = present.map(to_number)
-            bad = present[numbers.isna()]
+            # Số có dấu phân cách hàng nghìn (1.234,5): NumbersDetector báo, không báo trùng.
+            bad = present[numbers.isna() & ~present.map(is_valid_grouped_number)]
             if len(bad):
                 issues.append(
                     DetectionIssue(
@@ -47,7 +49,8 @@ class OutliersDetector(BaseDetector):
                         extra={"kind": "non_numeric_in_numeric", "examples": first_examples(bad)},
                     )
                 )
-            valid = numbers.dropna()
+            # 1,000 / 1.000 / 1.234,5 chưa rõ giá trị thật (xem NumbersDetector): không đưa vào IQR.
+            valid = numbers[~present.map(is_valid_grouped_number)].dropna()
             issue = self._outliers(str(column), valid, present)
             if issue:
                 issues.append(issue)

@@ -1,4 +1,14 @@
-"""Detector phát hiện outlier và giá trị sai kiểu trên các cột số (IQR)."""
+"""Detector phát hiện outlier và giá trị sai kiểu trên các cột số.
+
+Phương pháp phát hiện outlier:
+  1. IQR (Tukey): giá trị ngoài [Q1 - 1,5*IQR, Q3 + 1,5*IQR] là outlier; ngoài hệ số 3,0 là rất xa.
+  2. Dự phòng khi IQR = 0 (hơn nửa giá trị bằng nhau nên khoảng IQR suy biến): nếu từ 80% giá trị
+     bằng đúng trung vị thì cột được coi là "gần như hằng số", và giá trị lệch khỏi trung vị quá
+     50% |trung vị| là outlier (trung vị bằng 0 thì dùng độ lệch tuyệt đối 1). Rất xa khi lệch
+     hơn 3 lần ngưỡng đó. Cột có IQR = 0 nhưng dưới 80% giá trị bằng trung vị: không đánh giá.
+Cả hai nhánh cần tối thiểu 8 giá trị số hợp lệ và đều dùng mã `kind` là "iqr_outlier" (trường
+`extra["method"]` cho biết nhánh nào) để các module khác xử lý chung.
+"""
 
 import pandas as pd
 
@@ -14,6 +24,9 @@ from app.services.profiling.values import format_number, null_mask, percent, to_
 MIN_VALUES = 8  # ít hơn thì thống kê tứ phân vị không đáng tin
 IQR_FACTOR = 1.5  # ngoài [Q1 - 1,5*IQR, Q3 + 1,5*IQR] là outlier
 IQR_FACTOR_EXTREME = 3.0  # ngoài hệ số này là outlier rất xa
+CONSTANT_SHARE = 0.8  # IQR = 0: từ ngưỡng này giá trị bằng trung vị thì dùng phương án dự phòng
+CONSTANT_REL_DEVIATION = 0.5  # phương án dự phòng: lệch quá 50% |trung vị| là outlier
+CONSTANT_ZERO_MEDIAN_DEVIATION = 1.0  # trung vị = 0: lệch tuyệt đối quá giá trị này là outlier
 
 
 class OutliersDetector(BaseDetector):
@@ -63,7 +76,7 @@ class OutliersDetector(BaseDetector):
         q1, q3 = valid.quantile(0.25), valid.quantile(0.75)
         iqr = q3 - q1
         if iqr == 0:
-            return None
+            return OutliersDetector._median_outliers(column, valid, present)
         low, high = q1 - IQR_FACTOR * iqr, q3 + IQR_FACTOR * iqr
         mask = (valid < low) | (valid > high)
         count = int(mask.sum())
@@ -86,8 +99,48 @@ class OutliersDetector(BaseDetector):
             affected_row_indices=[int(i) for i in outliers.index],
             extra={
                 "kind": "iqr_outlier",
+                "method": "iqr",
                 "lower_bound": float(low),
                 "upper_bound": float(high),
+                "examples": first_examples(present[outliers.index]),
+            },
+        )
+
+    @staticmethod
+    def _median_outliers(
+        column: str, valid: pd.Series, present: pd.Series
+    ) -> DetectionIssue | None:
+        """Phương án dự phòng khi IQR = 0: so với trung vị của cột gần như hằng số."""
+        median = float(valid.median())
+        if (valid == median).mean() < CONSTANT_SHARE:
+            return None
+        tolerance = (
+            CONSTANT_REL_DEVIATION * abs(median) if median != 0 else CONSTANT_ZERO_MEDIAN_DEVIATION
+        )
+        deviation = (valid - median).abs()
+        mask = deviation > tolerance
+        count = int(mask.sum())
+        if count == 0:
+            return None
+        extreme = bool((deviation > IQR_FACTOR_EXTREME * tolerance).any())
+        outliers = valid[mask]
+        low, high = median - tolerance, median + tolerance
+        return DetectionIssue(
+            issue_type="outlier",
+            column=column,
+            severity="high" if extreme else "medium",
+            message=(
+                f"Cột '{column}' gần như toàn một giá trị ({format_number(median)}) nhưng có "
+                f"{count} giá trị lệch xa trung vị, ngoài khoảng "
+                f"[{format_number(low)}; {format_number(high)}]."
+            ),
+            affected_row_indices=[int(i) for i in outliers.index],
+            extra={
+                "kind": "iqr_outlier",
+                "method": "median_fallback",
+                "median": median,
+                "lower_bound": low,
+                "upper_bound": high,
                 "examples": first_examples(present[outliers.index]),
             },
         )

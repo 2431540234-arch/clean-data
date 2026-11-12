@@ -1,6 +1,7 @@
-"""Detector phát hiện cột ngày tháng bị lẫn nhiều định dạng (dd/mm/yyyy, yyyy-mm-dd...)."""
+"""Detector phát hiện cột ngày tháng: không phải ngày thật, năm vô lý, lẫn nhiều định dạng."""
 
 from collections import Counter
+from datetime import datetime
 
 import pandas as pd
 
@@ -12,6 +13,13 @@ from app.services.detectors.base import (
 )
 from app.services.profiling.values import map_unique, null_mask, parse_date
 
+MIN_PLAUSIBLE_YEAR = 1900  # năm hợp lý: từ 1900 đến (năm hiện tại + 1)
+
+
+def _year_of(value: str) -> int | None:
+    parsed = parse_date(value)
+    return parsed[1].year if parsed else None
+
 
 class DatesDetector(BaseDetector):
     """Phát hiện cột ngày tháng có nhiều định dạng không thống nhất hoặc không parse được."""
@@ -21,7 +29,9 @@ class DatesDetector(BaseDetector):
     def detect(
         self, df: pd.DataFrame, column_types: dict[str, str] | None = None
     ) -> list[DetectionIssue]:
-        """Cột ngày: không phải ngày thật -> invalid_format; lẫn định dạng -> inconsistent."""
+        """Cột ngày: không phải ngày thật hoặc năm ngoài [1900; năm nay + 1] -> invalid_format;
+        lẫn định dạng -> inconsistent.
+        """
         types = self.types_of(df, column_types)
         issues = []
         for column in df.columns:
@@ -45,6 +55,31 @@ class DatesDetector(BaseDetector):
                         ),
                         affected_row_indices=[int(i) for i in invalid.index],
                         extra={"kind": "invalid_date", "examples": first_examples(invalid)},
+                    )
+                )
+            max_year = datetime.now().year + 1
+            years = pd.to_numeric(map_unique(present, _year_of), errors="coerce")
+            implausible = present[(years < MIN_PLAUSIBLE_YEAR) | (years > max_year)]
+            if len(implausible):
+                issues.append(
+                    DetectionIssue(
+                        issue_type="invalid_format",
+                        column=str(column),
+                        severity=severity_by_ratio(
+                            len(implausible) / len(present), high=0.1, medium=0.02
+                        ),
+                        message=(
+                            f"Cột ngày '{column}' có {len(implausible)} ngày có năm ngoài khoảng "
+                            f"{MIN_PLAUSIBLE_YEAR}-{max_year} "
+                            f"(vd. {', '.join(repr(x) for x in first_examples(implausible, 3))})."
+                        ),
+                        affected_row_indices=[int(i) for i in implausible.index],
+                        extra={
+                            "kind": "implausible_year",
+                            "min_year": MIN_PLAUSIBLE_YEAR,
+                            "max_year": max_year,
+                            "examples": first_examples(implausible),
+                        },
                     )
                 )
             counts = Counter(labels.dropna())

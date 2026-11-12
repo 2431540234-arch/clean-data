@@ -3,7 +3,7 @@
 import re
 from typing import Any
 
-from app.services.profiling.values import is_email, looks_like_phone
+from app.services.profiling.values import looks_like_email, looks_like_phone
 
 _PHONE_CLEAN_RE = re.compile(r"[^\d+]")
 
@@ -17,7 +17,7 @@ def mask_value(value: str, kind: str | None = None) -> str:
     text = str(value).strip()
     if not text:
         return text
-    if kind == "email" or (kind is None and is_email(text)):
+    if kind == "email" or (kind is None and looks_like_email(text)):
         local, _, domain = text.partition("@")
         return f"{local[:1]}***@{domain}" if domain else "***"
     if kind == "phone" or (kind is None and looks_like_phone(text)):

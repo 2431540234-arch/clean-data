@@ -22,7 +22,13 @@ DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 with open(DATA_DIR / "null_tokens.json", encoding="utf-8") as _file:
     NULL_TOKENS: frozenset[str] = frozenset(t.strip().lower() for t in json.load(_file)) | {""}
 
-_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$")
+# Phần local: các đoạn ký tự cách nhau bằng MỘT dấu chấm (không có chấm đầu/cuối hay hai chấm liền).
+# Phần domain: phải có ít nhất một dấu chấm và đuôi tối thiểu 2 chữ cái.
+_EMAIL_RE = re.compile(
+    r"^[A-Za-z0-9_%+\-]+(?:\.[A-Za-z0-9_%+\-]+)*"
+    r"@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}$"
+)
+_EMAIL_SHAPE_RE = re.compile(r"^\S+@\S+$")  # hình dạng lỏng: dùng để che PII, không để kiểm tra
 _PHONE_STRIP_RE = re.compile(r"[\s.\-()]")
 _PHONE_LIKE_RE = re.compile(r"^(?:\+?84|0)\d{8,10}$")
 _NUMBER_RE = re.compile(r"^[+-]?\d+(?:[.,]\d+)?$")
@@ -78,8 +84,19 @@ def map_unique(series: pd.Series, func: Callable[[str], Any]) -> pd.Series:
 
 
 def is_email(value: str) -> bool:
-    """Email đúng cú pháp cơ bản (đã cắt khoảng trắng)."""
+    """Email đúng cú pháp cơ bản (đã cắt khoảng trắng).
+
+    Từ chối: hai dấu chấm liền nhau, dấu chấm ở đầu/cuối phần trước '@', và tên miền không có chấm.
+    """
     return bool(_EMAIL_RE.match(value.strip()))
+
+
+def looks_like_email(value: str) -> bool:
+    """Trông giống email (có '@' và không có khoảng trắng), kể cả khi sai cú pháp.
+
+    Dùng để quyết định có che giá trị hay không: một email sai cú pháp vẫn là dữ liệu cá nhân.
+    """
+    return bool(_EMAIL_SHAPE_RE.match(value.strip()))
 
 
 # ---------------------------------------------------------------- điện thoại

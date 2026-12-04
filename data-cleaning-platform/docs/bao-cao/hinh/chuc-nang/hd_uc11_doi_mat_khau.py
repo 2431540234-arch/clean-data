@@ -1,0 +1,33 @@
+# -*- coding: utf-8 -*-
+"""Biểu đồ hoạt động - UC11: Đổi mật khẩu."""
+from uml_draw import Activity
+
+NL = chr(10)
+a = Activity([("Người dùng", 4.6, 1), ("Hệ thống", 11.4, 2)], pitch=1.3)
+UW = 3.6
+a.node("s", "start", 0, 0)
+a.node("u1", "act", 0, 1, "Mở trang Tài khoản", w=UW)
+a.node("h1", "act", 1, 1, "GET /auth/me: hiển thị" + NL + "thông tin cá nhân", col=0, w=4.6)
+a.node("u2", "act", 0, 2, "Nhập mật khẩu hiện tại," + NL + "mật khẩu mới, nhập lại", w=UW)
+a.node("u3", "act", 0, 3, "Nhấn Đổi mật khẩu", w=UW)
+a.node("d1", "dec", 1, 4, "Dữ liệu nhập hợp lệ?", col=0, w=4.4)
+a.node("x1", "act", 1, 4, "Hiển thị lỗi: thiếu mật khẩu cũ," + NL + "< 8 ký tự, trùng mật khẩu cũ," + NL + "nhập lại không khớp", col=1, w=4.8)
+a.node("h2", "act", 1, 5, "Gửi POST /auth/change-password", col=0, w=5.0)
+a.node("d2", "dec", 1, 6, "Sai quá số lần" + NL + "cho phép?", col=0, w=4.0)
+a.node("x2", "act", 1, 6, "Báo lỗi 429: thử lại" + NL + "sau 15 phút", col=1, w=4.4)
+a.node("d3", "dec", 1, 7, "Mật khẩu cũ đúng?", col=0, w=4.0)
+a.node("x3", "act", 1, 7, "Ghi auth.login_failed, trả 401:" + NL + "Mật khẩu cũ không đúng", col=1, w=4.8)
+a.node("d4", "dec", 1, 8, "Mật khẩu mới khác cũ?", col=0, w=4.4)
+a.node("x4", "act", 1, 8, "Báo lỗi 422: mật khẩu mới" + NL + "phải khác mật khẩu hiện tại", col=1, w=4.8)
+a.node("h3", "act", 1, 9, "Băm mật khẩu mới, đặt password_changed_at," + NL + "ghi auth.change_password, cấp token mới", col=0, w=5.6)
+a.node("h4", "act", 1, 10, "Mọi token cũ hết hiệu lực; giao diện" + NL + "nhận token mới, thông báo Đã đổi" + NL + "mật khẩu, ở lại trang", col=0, w=5.6)
+a.node("e", "end", 0, 11)
+a.edge("s", "u1"); a.edge("u1", "h1", "R", "L"); a.edge("h1", "u2", "B", "R")
+a.edge("u2", "u3"); a.edge("u3", "d1", "R", "T")
+a.edge("d1", "x1", "R", "L", label="không"); a.edge("d1", "h2", "B", "T", label="có")
+a.edge("h2", "d2"); a.edge("d2", "x2", "R", "L", label="có"); a.edge("d2", "d3", "B", "T", label="không")
+a.edge("d3", "x3", "R", "L", label="không"); a.edge("d3", "d4", "B", "T", label="có")
+a.edge("d4", "x4", "R", "L", label="không"); a.edge("d4", "h3", "B", "T", label="có")
+a.edge("h3", "h4"); a.edge("h4", "e", "L", "R")
+a.loop_back(["x1", "x2", "x3", "x4"], "u2")
+a.draw("hd_uc11_doi_mat_khau.png")

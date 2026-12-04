@@ -1,0 +1,45 @@
+# -*- coding: utf-8 -*-
+"""Biểu đồ hoạt động - UC12 (phần 2): đổi quyền và đặt lại mật khẩu."""
+from uml_draw import Activity
+
+NL = chr(10)
+a = Activity([("Quản trị viên", 4.6, 1), ("Hệ thống", 11.4, 2)], pitch=1.3)
+UW = 3.6
+a.node("s", "start", 0, 0)
+a.node("dU", "dec", 0, 1, "Chọn thao tác", w=3.7)
+# Đổi quyền
+a.node("u1", "act", 0, 2, "Chọn quyền admin /" + NL + "user, nhấn Đổi quyền", w=UW)
+a.node("dX1", "dec", 0, 3, "Xác nhận?", w=3.4)
+a.node("e1", "end", 1, 3, col=1)
+a.node("d1", "dec", 1, 4, "Có quyền quản trị," + NL + "người dùng tồn tại," + NL + "quyền hợp lệ?", col=0, w=5.0)
+a.node("x1", "act", 1, 4, "Báo lỗi 403 / 404 / 422", col=1, w=4.4)
+a.node("d2", "dec", 1, 5, "Hạ quyền admin" + NL + "đang hoạt động cuối cùng?", col=0, w=5.0)
+a.node("x2", "act", 1, 5, "Báo lỗi 409: Không thể hạ quyền" + NL + "quản trị viên cuối cùng", col=1, w=4.8)
+a.node("h1", "act", 1, 6, "PATCH /admin/users/{id}: đổi quyền," + NL + "ghi nhật ký user.change_role", col=0, w=5.5)
+a.node("h2", "act", 1, 7, "Thông báo Đã đổi quyền", col=0, w=4.6)
+a.node("e2", "end", 1, 7, col=1)
+# Đặt lại mật khẩu
+a.node("u2", "act", 0, 8, "Nhấn Đặt lại mật khẩu", w=UW)
+a.node("dX2", "dec", 0, 9, "Xác nhận?", w=3.4)
+a.node("e3", "end", 1, 9, col=1)
+a.node("d3", "dec", 1, 10, "Có quyền quản trị," + NL + "người dùng tồn tại?", col=0, w=4.8)
+a.node("x3", "act", 1, 10, "Báo lỗi 403 / 404", col=1, w=4.4)
+a.node("h3", "act", 1, 11, "POST /admin/users/{id}/reset-password: sinh mật" + NL + "khẩu tạm, băm, đặt password_changed_at," + NL + "ghi nhật ký user.reset_password", col=0, w=5.6)
+a.node("h4", "act", 1, 12, "Hiển thị mật khẩu tạm MỘT lần" + NL + "(nút Ẩn mật khẩu)", col=0, w=5.0)
+a.node("e4", "end", 1, 12, col=1)
+a.edge("s", "dU")
+bx = 0.25
+a.edge("dU", "u1", "B", "T", label="Đổi quyền", lpos=(2.15, a.pos("dU")[1] + 0.75, "right"))
+a.edge("dU", "u2", "L", "L", label="Đặt lại", lpos=(0.35, a.pos("u2")[1] - 0.45, "left"), via=[(bx, a.pos("dU")[1]), (bx, a.pos("u2")[1])])
+a.edge("u1", "dX1", "B", "T")
+a.edge("dX1", "e1", "R", "L", label="Hủy")
+a.edge("dX1", "d1", "B", "L", label="Xác nhận", lpos=(2.45, a.pos("dX1")[1] + 0.95, "left"))
+a.edge("d1", "x1", "R", "L", label="không"); a.edge("d1", "d2", "B", "T", label="có")
+a.edge("d2", "x2", "R", "L", label="có"); a.edge("d2", "h1", "B", "T", label="không")
+a.edge("h1", "h2"); a.edge("h2", "e2", "R", "L")
+a.edge("u2", "dX2", "B", "T")
+a.edge("dX2", "e3", "R", "L", label="Hủy")
+a.edge("dX2", "d3", "B", "L", label="Xác nhận", lpos=(2.45, a.pos("dX2")[1] + 0.95, "left"))
+a.edge("d3", "x3", "R", "L", label="không"); a.edge("d3", "h3", "B", "T", label="có")
+a.edge("h3", "h4"); a.edge("h4", "e4", "R", "L")
+a.draw("hd_uc12_quan_ly_nguoi_dung_phan2.png")

@@ -1,0 +1,32 @@
+# -*- coding: utf-8 -*-
+"""Biểu đồ hoạt động - UC11: Xem nhật ký hoạt động."""
+from uml_draw import Activity
+
+NL = chr(10)
+a = Activity([("Người dùng", 4.6, 1), ("Hệ thống", 11.4, 2)], pitch=1.3)
+UW = 3.6
+a.node("s", "start", 0, 0)
+a.node("u1", "act", 0, 1, "Mở trang" + NL + "Nhật ký hoạt động", w=UW)
+a.node("h1", "act", 1, 1, "GET /audit/me: đọc tối đa 1000" + NL + "dòng nhật ký mới nhất của mình", col=0, w=5.2)
+a.node("d1", "dec", 1, 2, "Có bản ghi?", col=0, w=3.6)
+a.node("x1", "act", 1, 2, "Hiển thị: chưa có" + NL + "hoạt động nào", col=1, w=4.4)
+a.node("h2", "act", 1, 3, "Hiển thị danh sách hành động," + NL + "thời gian, đối tượng", col=0, w=5.0)
+a.node("u2", "act", 0, 4, "Chọn Từ ngày, Đến ngày," + NL + "loại hành động", w=UW)
+a.node("d2", "dec", 1, 4, "Có bản ghi" + NL + "khớp bộ lọc?", col=0, w=3.9)
+a.node("x2", "act", 1, 4, "Hiển thị: Không có bản" + NL + "ghi nào khớp bộ lọc", col=1, w=4.4)
+a.node("h3", "act", 1, 5, "Hiển thị danh sách đã lọc", col=0, w=4.6)
+a.node("u3", "act", 0, 6, "Chọn một dòng" + NL + "để xem chi tiết", w=UW)
+a.node("d3", "dec", 1, 6, "Có dữ liệu" + NL + "chi tiết?", col=0, w=3.6)
+a.node("x3", "act", 1, 6, "Hiển thị: Bản ghi này không" + NL + "có dữ liệu chi tiết", col=1, w=4.6)
+a.node("h4", "act", 1, 7, "Hiển thị giá trị trước" + NL + "và giá trị sau (JSON)", col=0, w=4.6)
+a.node("e", "end", 0, 8)
+a.edge("s", "u1"); a.edge("u1", "h1", "R", "L"); a.edge("h1", "d1")
+a.edge("d1", "x1", "R", "L", label="không"); a.edge("d1", "h2", "B", "T", label="có")
+a.edge("h2", "u2", "L", "T")
+a.edge("u2", "d2", "R", "L")
+a.edge("d2", "x2", "R", "L", label="không"); a.edge("d2", "h3", "B", "T", label="có")
+a.edge("h3", "u3", "L", "T")
+a.edge("u3", "d3", "R", "L")
+a.edge("d3", "x3", "R", "L", label="không"); a.edge("d3", "h4", "B", "T", label="có")
+a.edge("h4", "e", "L", "R")
+a.draw("hd_uc11_xem_nhat_ky.png")

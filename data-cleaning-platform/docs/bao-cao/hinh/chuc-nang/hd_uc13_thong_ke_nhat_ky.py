@@ -1,0 +1,32 @@
+# -*- coding: utf-8 -*-
+"""Biểu đồ hoạt động - UC13: Xem thống kê và nhật ký toàn hệ thống (Quản trị viên)."""
+from uml_draw import Activity
+
+NL = chr(10)
+a = Activity([("Quản trị viên", 4.6, 1), ("Hệ thống", 11.4, 2)], pitch=1.3)
+UW = 3.6
+a.node("s", "start", 0, 0)
+a.node("u1", "act", 0, 1, "Mở trang" + NL + "Thống kê hệ thống", w=UW)
+a.node("d0", "dec", 1, 2, "Là quản trị viên?", col=0, w=3.9)
+a.node("x0", "act", 1, 2, "Báo lỗi 403", col=1, w=4.4)
+a.node("h1", "act", 1, 3, "GET /admin/stats: đếm người dùng," + NL + "quản trị viên, tài khoản hoạt động," + NL + "dự án, dataset, lượt gọi AI, điểm TB", col=0, w=5.6)
+a.node("h2", "act", 1, 4, "Hiển thị các thẻ số liệu, biểu đồ" + NL + "tròn theo trạng thái và quyền," + NL + "đồng hồ điểm chất lượng", col=0, w=5.6)
+a.node("u2", "act", 0, 5, "Nhấn Làm mới", w=UW)
+a.node("h3", "act", 1, 5, "Tải lại thống kê" + NL + "(GET /admin/stats)", col=0, w=4.6)
+a.node("u3", "act", 0, 6, "Mở trang Nhật ký hoạt động," + NL + "bật Xem toàn hệ thống", w=UW)
+a.node("d1", "dec", 1, 6, "Là quản trị viên?", col=0, w=3.9)
+a.node("x1", "act", 1, 6, "Báo lỗi 403", col=1, w=4.4)
+a.node("h4", "act", 1, 7, "GET /audit/all: đọc tối đa 1000 dòng" + NL + "nhật ký của mọi người dùng", col=0, w=5.4)
+a.node("h5", "act", 1, 8, "Hiển thị nhật ký toàn hệ thống;" + NL + "lọc theo ngày, loại hành động," + NL + "xem chi tiết như UC11", col=0, w=5.4)
+a.node("e", "end", 0, 9)
+a.edge("s", "u1"); a.edge("u1", "d0", "R", "T")
+a.edge("d0", "x0", "R", "L", label="không"); a.edge("d0", "h1", "B", "T", label="có")
+a.edge("h1", "h2")
+a.edge("h2", "u2", "L", "T")
+a.edge("u2", "h3", "R", "L")
+a.edge("h3", "u3", "L", "T")
+a.edge("u3", "d1", "R", "L")
+a.edge("d1", "x1", "R", "L", label="không"); a.edge("d1", "h4", "B", "T", label="có")
+a.edge("h4", "h5"); a.edge("h5", "e", "L", "R")
+a.loop_top(["x0"], "u1")
+a.draw("hd_uc13_thong_ke_nhat_ky.png")

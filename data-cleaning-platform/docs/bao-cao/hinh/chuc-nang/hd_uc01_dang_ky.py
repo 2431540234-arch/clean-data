@@ -1,0 +1,45 @@
+# -*- coding: utf-8 -*-
+"""Biểu đồ hoạt động - UC1: Đăng ký. Chạy: python hd_uc01_dang_ky.py -> hd_uc01_dang_ky.png"""
+from uml_draw import Activity
+
+a = Activity([("Người dùng", 4.2, 1), ("Hệ thống", 11.8, 2)], pitch=1.4)
+NL = chr(10)
+# làn Người dùng
+a.node("s", "start", 0, 0)
+a.node("u1", "act", 0, 1, "Mở thẻ Đăng ký" + NL + "trên trang Đăng nhập")
+a.node("u2", "act", 0, 2, "Nhập họ tên, email," + NL + "mật khẩu, nhập lại" + NL + "mật khẩu")
+a.node("u3", "act", 0, 3, "Nhấn Tạo tài khoản")
+a.node("e", "end", 0, 11)
+# làn Hệ thống (2 cột)
+a.node("h1", "act", 1, 1, "Hiển thị biểu mẫu đăng ký", col=0)
+a.node("d1", "dec", 1, 4, "Dữ liệu nhập" + NL + "hợp lệ?", col=0)
+a.node("x1", "act", 1, 4, "Hiển thị danh sách lỗi" + NL + "(họ tên, email, mật khẩu)", col=1)
+a.node("h2", "act", 1, 5, "Gửi yêu cầu" + NL + "POST /auth/register", col=0)
+a.node("d2", "dec", 1, 6, "Email đã" + NL + "tồn tại?", col=0)
+a.node("x2", "act", 1, 6, "Báo lỗi 409:" + NL + "Email đã được sử dụng", col=1)
+a.node("h3", "act", 1, 7, "Chuẩn hóa email, băm mật khẩu" + NL + "(bcrypt), tạo người dùng role user", col=0, w=5.0)
+a.node("h4", "act", 1, 8, "Ghi nhật ký auth.register," + NL + "cấp JWT", col=0)
+a.node("h5", "act", 1, 9, "Lấy thông tin tài khoản" + NL + "(GET /auth/me), lưu phiên", col=0)
+a.node("h6", "act", 1, 10, "Hiển thị thông báo thành công," + NL + "chuyển tới Trang chủ", col=0, w=5.0)
+
+a.edge("s", "u1")
+a.edge("u1", "h1", "R", "L")
+a.edge("h1", "u2", "B", "R")
+a.edge("u2", "u3")
+a.edge("u3", "d1", "R", "T")
+a.edge("d1", "x1", "R", "L", label="không")
+a.edge("d1", "h2", "B", "T", label="có")
+a.edge("h2", "d2")
+a.edge("d2", "x2", "R", "L", label="có")
+a.edge("d2", "h3", "B", "T", label="không")
+a.edge("h3", "h4")
+a.edge("h4", "h5")
+a.edge("h5", "h6")
+a.edge("h6", "e", "L", "R")
+# nhập lại khi có lỗi: các đường nhập vào một trục chung rồi tới MỘT đầu mũi tên
+px, py = a.anchor("u2", "R")
+x1t = a.anchor("x1", "T")[0]
+x2r = a.anchor("x2", "R")
+a.edge("x1", "u2", "T", "R", via=[(x1t, py)])
+a.edge("x2", "u2", "R", "R", via=[(x2r[0] + 0.35, x2r[1]), (x2r[0] + 0.35, py)])
+a.draw("hd_uc01_dang_ky.png")

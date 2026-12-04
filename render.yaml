@@ -1,0 +1,68 @@
+# Render Blueprint: Postgres + backend FastAPI + frontend Streamlit (gói Free, region Singapore).
+# Tự deploy mỗi khi push lên nhánh main. Hướng dẫn: README.md, mục "Deploy lên Render".
+databases:
+  - name: dataclean-db
+    plan: free
+    region: singapore
+    databaseName: data_cleaning
+    user: dataclean
+
+services:
+  - type: web
+    name: dataclean-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./data-cleaning-platform/backend/Dockerfile
+    dockerContext: ./data-cleaning-platform/backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dataclean-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      # Danh sách JSON. Sửa lại nếu tên miền frontend thực tế khác (Render có thể thêm hậu tố).
+      - key: CORS_ORIGINS
+        value: '["https://dataclean-frontend.onrender.com"]'
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: AI_PROVIDER
+        value: anthropic
+      - key: AI_MODEL
+        value: claude-haiku-5-5
+      # Khóa AI: tự điền trên Render, để trống thì AI tự tắt (chỉ dùng gợi ý theo quy tắc).
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      # Rỗng/local = lưu tệp trên đĩa tạm (mất khi khởi động lại). Muốn giữ lâu dài: đặt STORAGE_ENDPOINT (S3).
+      - key: STORAGE_BACKEND
+        value: local
+      - key: STORAGE_ENDPOINT
+        sync: false
+      - key: STORAGE_BUCKET
+        sync: false
+      - key: STORAGE_ACCESS_KEY
+        sync: false
+      - key: STORAGE_SECRET_KEY
+        sync: false
+
+  - type: web
+    name: dataclean-frontend
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./data-cleaning-platform/frontend/Dockerfile
+    dockerContext: ./data-cleaning-platform/frontend
+    envVars:
+      # Địa chỉ CÔNG KHAI của backend, vd. https://dataclean-backend.onrender.com (điền tay sau lần deploy đầu).
+      - key: BACKEND_URL
+        sync: false

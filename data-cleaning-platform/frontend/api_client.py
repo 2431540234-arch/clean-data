@@ -12,7 +12,16 @@ from typing import Any
 
 import httpx
 
-BACKEND_URL = os.environ.get("BACKEND_URL", "http://localhost:8000")
+
+def _normalize_backend_url(value: str) -> str:
+    """Thêm https:// nếu thiếu scheme (vd. chỉ dán tên miền .onrender.com) và bỏ dấu / cuối."""
+    value = value.strip().rstrip("/")
+    if value and "://" not in value:
+        value = "https://" + value
+    return value
+
+
+BACKEND_URL = _normalize_backend_url(os.environ.get("BACKEND_URL", "http://localhost:8000"))
 MOCK = os.environ.get("FRONTEND_MOCK", "").strip().lower() in {"1", "true", "yes"}
 
 _SERVER_ERROR_MESSAGE = "Máy chủ gặp sự cố hoặc chức năng này chưa sẵn sàng. Vui lòng thử lại sau."

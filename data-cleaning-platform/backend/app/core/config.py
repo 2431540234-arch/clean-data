@@ -6,9 +6,21 @@ không hardcode trong code.
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_JWT_SECRET = "change-me-to-a-random-secret"
+
+
+def normalize_database_url(url: str) -> str:
+    """Đổi chuỗi kết nối kiểu Render/Heroku (postgres://, postgresql://) sang driver psycopg 3.
+
+    Chuỗi đã chỉ rõ driver (vd. postgresql+psycopg://) được giữ nguyên.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
 
 
 class Settings(BaseSettings):
@@ -22,6 +34,11 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = "postgresql+psycopg://postgres:postgres@localhost:5432/data_cleaning"
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        return normalize_database_url(value)
 
     # JWT / Auth
     JWT_SECRET: str = DEFAULT_JWT_SECRET
